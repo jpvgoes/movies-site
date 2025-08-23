@@ -5,16 +5,6 @@ import MovieCard from "./components/MovieCard";
 
 const API_BASE_URL = "https://api.themoviedb.org/3/";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
-const url =
-    API_BASE_URL +
-    "discover/movie?include_adult=false&include_video=false&language=en-US&page=1&sort_by=popularity.desc";
-const options = {
-    method: "GET",
-    headers: {
-        accept: "application/json",
-        Authorization: `Bearer ${API_KEY}`,
-    },
-};
 
 function App() {
     const [searchTerm, setSearchTerm] = useState("");
@@ -22,7 +12,19 @@ function App() {
     const [moviesList, setMoviesList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
 
-    const fetchMovies = async () => {
+    const fetchMovies = async (query = "") => {
+        const url =
+            API_BASE_URL +
+            (query
+                ? `search/movie?query=${encodeURIComponent(query)}`
+                : "discover/movie?include_video=false&sort_by=popularity.desc");
+        const options = {
+            method: "GET",
+            headers: {
+                accept: "application/json",
+                Authorization: `Bearer ${API_KEY}`,
+            },
+        };
         setIsLoading(true);
         setErrorMessage("");
         try {
@@ -53,8 +55,8 @@ function App() {
             return;
         }
 
-        fetchMovies();
-    }, []);
+        fetchMovies(searchTerm);
+    }, [searchTerm]);
 
     return (
         <main>
@@ -71,7 +73,7 @@ function App() {
                         setSearchTerm={setSearchTerm}
                     />
                 </header>
-                <h1 className="text-white">{searchTerm}</h1>
+
                 <section className="all-movies">
                     <h2 className="mt-[20px]">All Movies</h2>
                     {isLoading ? (
