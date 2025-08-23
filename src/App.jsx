@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import "./App.css";
 import Search from "./components/Search";
+import Spinner from "./components/Spinner";
+import MovieCard from "./components/MovieCard";
 
 const API_BASE_URL = "https://api.themoviedb.org/3/";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -21,6 +22,29 @@ function App() {
     const [moviesList, setMoviesList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
 
+    const fetchMovies = async () => {
+        setIsLoading(true);
+        setErrorMessage("");
+        try {
+            const response = await fetch(url, options);
+
+            if (!response.ok) {
+                throw new Error(
+                    `Erro na API: ${response.status} ${response.statusText}`
+                );
+            }
+
+            const data = await response.json();
+            console.log(data);
+            setMoviesList(data.results || []);
+        } catch (error) {
+            console.error("Error fetching movies:", error);
+            setErrorMessage("Error fetching movies, please try again later.");
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
     useEffect(() => {
         if (!API_KEY) {
             setErrorMessage(
@@ -29,26 +53,7 @@ function App() {
             return;
         }
 
-        fetch(url, options)
-            .then((res) => {
-                if (!res.ok) {
-                    throw new Error(
-                        `Erro na API: ${res.status} ${res.statusText}`
-                    );
-                }
-                return res.json();
-            })
-            .then((json) => {
-                console.log("Filmes carregados:", json);
-                setMoviesList(json.results || []);
-                setErrorMessage("");
-            })
-            .catch((err) => {
-                console.error("Error fetching movies:", err);
-                setErrorMessage(
-                    "Error fetching movies, please try again later."
-                );
-            });
+        fetchMovies();
     }, []);
 
     return (
@@ -68,12 +73,21 @@ function App() {
                 </header>
                 <h1 className="text-white">{searchTerm}</h1>
                 <section className="all-movies">
-                    <h2>
-                        All Movies ({moviesList.length} filmes encontrados)
-                        {errorMessage && (
-                            <p className="text-red-500">{errorMessage}</p>
-                        )}
-                    </h2>
+                    <h2 className="mt-[20px]">All Movies</h2>
+                    {isLoading ? (
+                        <Spinner />
+                    ) : errorMessage ? (
+                        <p className="text-red-500">{errorMessage}</p>
+                    ) : (
+                        <ul>
+                            {moviesList.map((movie) => (
+                                <MovieCard
+                                    key={movie.id}
+                                    movie={movie}
+                                ></MovieCard>
+                            ))}
+                        </ul>
+                    )}
                 </section>
             </div>
         </main>
