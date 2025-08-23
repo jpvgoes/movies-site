@@ -3,7 +3,7 @@ import Search from "./components/Search";
 import Spinner from "./components/Spinner";
 import MovieCard from "./components/MovieCard";
 import { useDebounce } from "use-debounce";
-import { updateSearchCount } from "./appWrite";
+import { getTrendingMovies, updateSearchCount } from "./appWrite";
 
 const API_BASE_URL = "https://api.themoviedb.org/3/";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -11,6 +11,7 @@ const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
 function App() {
     const [searchTerm, setSearchTerm] = useState("");
     const [errorMessage, setErrorMessage] = useState("");
+    const [trandingMovies, setTrandingMovies] = useState([]);
     const [moviesList, setMoviesList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [debouncedText] = useDebounce(searchTerm, 1000);
@@ -54,6 +55,15 @@ function App() {
         }
     };
 
+    const loadTrendigMovies = async () => {
+        try {
+            const movies = await getTrendingMovies();
+            setTrandingMovies(movies);
+        } catch (error) {
+            console.log(`Error fetching trending movies: ${error}`);
+        }
+    };
+
     useEffect(() => {
         if (!API_KEY) {
             setErrorMessage(
@@ -63,7 +73,11 @@ function App() {
         }
 
         fetchMovies(debouncedText);
-    }, [debouncedText]);
+    }, [debouncedText]); // Only re-run the effect if debouncedText changes
+
+    useEffect(() => {
+        loadTrendigMovies();
+    }, []); // "[]" means this effect runs only once when the component mounts
 
     return (
         <main>
@@ -80,6 +94,23 @@ function App() {
                         setSearchTerm={setSearchTerm}
                     />
                 </header>
+
+                {trandingMovies.length > 0 && (
+                    <section className="trending">
+                        <h2>Tranding Movies</h2>
+                        <ul>
+                            {trandingMovies.map((movie, index) => (
+                                <li key={movie.$id} movie={movie}>
+                                    <p>{index + 1}</p>
+                                    <img
+                                        src={movie.poster_url}
+                                        alt={movie.title}
+                                    />
+                                </li>
+                            ))}
+                        </ul>
+                    </section>
+                )}
 
                 <section className="all-movies">
                     <h2 className="mt-[20px]">All Movies</h2>

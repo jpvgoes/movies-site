@@ -60,7 +60,7 @@ export const getTrendingMovies = async () => {
         const result = await databases.listDocuments(
             VITE_APPWRITE_DATABASE_ID, // databaseId
             VITE_APPWRITE_COLLECTION_ID, // collectionId
-            [Query.orderDesc("count"), Query.limit(10)]
+            [Query.orderDesc("count"), Query.limit(5)]
         );
 
         return result.documents;
