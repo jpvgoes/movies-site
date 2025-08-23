@@ -5,7 +5,7 @@ const VITE_APPWRITE_ENDPOINT = import.meta.env.VITE_APPWRITE_ENDPOINT;
 const VITE_APPWRITE_DATABASE_ID = import.meta.env.VITE_APPWRITE_DATABASE_ID;
 const VITE_APPWRITE_COLLECTION_ID = import.meta.env.VITE_APPWRITE_COLLECTION_ID;
 
-export const updateSearchCount = async (searchTerm, movie) => {
+export const updateSearchCount = async (movie) => {
     const client = new Client()
         .setEndpoint(VITE_APPWRITE_ENDPOINT) // Your API Endpoint
         .setProject(VITE_APPWRITE_PROJECT_ID); // Your project ID
@@ -16,7 +16,7 @@ export const updateSearchCount = async (searchTerm, movie) => {
         const result = await databases.listDocuments(
             VITE_APPWRITE_DATABASE_ID, // databaseId
             VITE_APPWRITE_COLLECTION_ID, // collectionId
-            [Query.equal("searchTerm", searchTerm)]
+            [Query.equal("searchTerm", movie.title)]
         );
 
         console.log(result);
@@ -37,7 +37,7 @@ export const updateSearchCount = async (searchTerm, movie) => {
                 VITE_APPWRITE_COLLECTION_ID,
                 ID.unique(),
                 {
-                    searchTerm,
+                    searchTerm: movie.title,
                     count: 1,
                     movie_id: movie.id,
                     poster_url: `http://image.tmdb.org/t/p/w500/${movie.poster_path}`,
@@ -46,5 +46,26 @@ export const updateSearchCount = async (searchTerm, movie) => {
         }
     } catch (error) {
         console.log(error);
+    }
+};
+
+export const getTrendingMovies = async () => {
+    const client = new Client()
+        .setEndpoint(VITE_APPWRITE_ENDPOINT) // Your API Endpoint
+        .setProject(VITE_APPWRITE_PROJECT_ID); // Your project ID
+
+    const databases = new Databases(client);
+
+    try {
+        const result = await databases.listDocuments(
+            VITE_APPWRITE_DATABASE_ID, // databaseId
+            VITE_APPWRITE_COLLECTION_ID, // collectionId
+            [Query.orderDesc("count"), Query.limit(10)]
+        );
+
+        return result.documents;
+    } catch (error) {
+        console.log(error);
+        return [];
     }
 };

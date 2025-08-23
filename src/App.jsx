@@ -44,10 +44,7 @@ function App() {
             setMoviesList(data.results || []);
 
             if (query && data.results.length > 0) {
-                await updateSearchCount(
-                    searchTerm.toLowerCase(),
-                    data.results[0]
-                );
+                await updateSearchCount(data.results[0]);
             }
         } catch (error) {
             console.error("Error fetching movies:", error);
