@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Search from "./components/Search";
 import Spinner from "./components/Spinner";
 import MovieCard from "./components/MovieCard";
+import { useDebounce } from "use-debounce";
 
 const API_BASE_URL = "https://api.themoviedb.org/3/";
 const API_KEY = import.meta.env.VITE_TMDB_API_KEY;
@@ -11,6 +12,7 @@ function App() {
     const [errorMessage, setErrorMessage] = useState("");
     const [moviesList, setMoviesList] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
+    const [debouncedText] = useDebounce(searchTerm, 1000);
 
     const fetchMovies = async (query = "") => {
         const url =
@@ -55,8 +57,8 @@ function App() {
             return;
         }
 
-        fetchMovies(searchTerm);
-    }, [searchTerm]);
+        fetchMovies(debouncedText);
+    }, [debouncedText]);
 
     return (
         <main>
