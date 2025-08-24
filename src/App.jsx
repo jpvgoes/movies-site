@@ -87,16 +87,18 @@ function App() {
                 <header>
                     <img src="./hero.png" alt="hero banner" />
                     <SplitText
-                        className=""
-                        delay={50}
-                        duration={0.8}
+                        text="Find Movies You'll Enjoy Without the Hassle"
+                        className="text-5xl sm:text-[64px] font-semibold text-center"
+                        delay={100}
+                        duration={0.6}
+                        ease="power3.out"
                         splitType="words"
                         from={{ opacity: 0, y: 40 }}
                         to={{ opacity: 1, y: 0 }}
-                    >
-                        Find <span className="text-gradient">Movies</span>{" "}
-                        You'll Enjoy Without the Hassle
-                    </SplitText>
+                        threshold={0.1}
+                        rootMargin="-100px"
+                        textAlign="center"
+                    />
                     <Search
                         searchTerm={searchTerm}
                         setSearchTerm={setSearchTerm}

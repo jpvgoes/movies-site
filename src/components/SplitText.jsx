@@ -7,7 +7,6 @@ gsap.registerPlugin(ScrollTrigger, GSAPSplitText);
 
 const SplitText = ({
     text,
-    children,
     className = "",
     delay = 100,
     duration = 0.6,
@@ -25,12 +24,7 @@ const SplitText = ({
     const scrollTriggerRef = useRef(null);
 
     useEffect(() => {
-        if (
-            typeof window === "undefined" ||
-            !ref.current ||
-            (!text && !children)
-        )
-            return;
+        if (typeof window === "undefined" || !ref.current || !text) return;
 
         const el = ref.current;
 
@@ -45,8 +39,6 @@ const SplitText = ({
                 type: splitType,
                 absolute: absoluteLines,
                 linesClass: "split-line",
-                preserveSpaces: true,
-                tag: "span",
             });
         } catch (error) {
             console.error("Failed to create SplitText:", error);
@@ -76,12 +68,6 @@ const SplitText = ({
 
         targets.forEach((t) => {
             t.style.willChange = "transform, opacity";
-
-            // Aplicar classes CSS específicas se o texto contém "Movies"
-            if (t.textContent && t.textContent.includes("Movies")) {
-                t.classList.add("text-gradient");
-                console.log("Aplicando text-gradient ao elemento:", t);
-            }
         });
 
         const startPct = (1 - threshold) * 100;
@@ -160,7 +146,7 @@ const SplitText = ({
                 wordWrap: "break-word",
             }}
         >
-            {children || text}
+            {text}
         </h1>
     );
 };
