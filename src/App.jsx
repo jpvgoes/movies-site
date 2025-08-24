@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import Search from "./components/Search";
 import Spinner from "./components/Spinner";
 import MovieCard from "./components/MovieCard";
+import SplitText from "./components/SplitText";
 import { useDebounce } from "use-debounce";
 import { getTrendingMovies, updateSearchCount } from "./appWrite";
 
@@ -85,10 +86,17 @@ function App() {
             <div className="wrapper">
                 <header>
                     <img src="./hero.png" alt="hero banner" />
-                    <h1>
+                    <SplitText
+                        className=""
+                        delay={50}
+                        duration={0.8}
+                        splitType="words"
+                        from={{ opacity: 0, y: 40 }}
+                        to={{ opacity: 1, y: 0 }}
+                    >
                         Find <span className="text-gradient">Movies</span>{" "}
                         You'll Enjoy Without the Hassle
-                    </h1>
+                    </SplitText>
                     <Search
                         searchTerm={searchTerm}
                         setSearchTerm={setSearchTerm}
